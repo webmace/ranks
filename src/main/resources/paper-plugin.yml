@@ -1,0 +1,7 @@
+name: Ranks
+version: '${version}'
+main: de.vigo.ranks.RanksPlugin
+api-version: '26.2'
+description: Konfigurierbares Rang-Plugin mit Nametag, Tabliste, Chat, Berechtigungen und Rang-Schutz.
+authors:
+  - vigo

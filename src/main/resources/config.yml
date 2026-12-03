@@ -1,0 +1,132 @@
+# ==============================================================================
+# Ranks Plugin Konfiguration (Minecraft / Paper 26.2)
+# Formatierung nutzt MiniMessage: https://docs.advntr.dev/minimessage/format.html
+# Beispiele: <gold>, <red>, <gray>, <bold>, <#ff5555>, <gradient:gold:yellow>...</gradient>
+# ==============================================================================
+
+# Standard-Rang für alle Spieler ohne zugewiesenen Rang
+default-rank: player
+
+# Automatischer OP-Sync: OPs erhalten automatisch den op-rank.
+# Nach /deop fällt der Spieler auf seinen gespeicherten Rang (bzw. default-rank) zurück.
+op-rank: owner
+auto-sync-op: true
+
+# Wo der Rang angezeigt werden soll
+display:
+  nametag: true      # Prefix + Namensfarbe über dem Kopf (Scoreboard Team)
+  tablist: true      # Prefix in der Tabliste + automatische Sortierung nach weight
+  chat: true         # Prefix im Chat
+  join-quit: true    # Prefix in Join- und Quit-Nachrichten
+
+# Anzeige-Formate (MiniMessage)
+# Verfügbare Platzhalter: <prefix>, <player>, <message> (nur bei chat)
+formats:
+  chat: "<prefix><player><dark_gray>: <white><message>"
+  tablist: "<prefix><player>"
+  join: "<green>+ <prefix><player> <gray>hat den Server betreten."
+  quit: "<red>- <prefix><player> <gray>hat den Server verlassen."
+
+# Rang-Schutz: Verhindert, dass niedrigere Ränge (z. B. admin) gleich- oder
+# höherrangige Spieler (z. B. owner) bannen oder kicken können.
+rank-protection:
+  enabled: true
+  protected-commands:
+    - ban
+    - ban-ip
+    - kick
+    - pardon
+    - pardon-ip
+  denied-message: "<red>Du kannst diesen Befehl nicht auf Spieler mit gleichem oder höherem Rang anwenden."
+
+# ==============================================================================
+# Rang-Definitionen
+# Du kannst jederzeit weitere Ränge hinzufügen (z. B. moderator, vip) und
+# danach ingame /rank reload ausführen.
+#
+# Felder pro Rang:
+#   display-name : Lesbarer Name (z. B. für /rank info und /rank list)
+#   prefix       : MiniMessage-Prefix vor dem Spielernamen
+#   name-color   : NamedTextColor für den Nametag (white, gray, green, red, gold, aqua, ...)
+#   weight       : Priorität (höher = weiter oben in Tabliste & höher im Rang-Schutz)
+#   inherits     : Liste von Rängen, deren Permissions geerbt werden
+#   permissions  : Liste von Permissions (mit führendem "-" kann eine Permission verboten werden)
+# ==============================================================================
+ranks:
+  player:
+    display-name: "Player"
+    prefix: "<gray>[Player] <white>"
+    name-color: "white"
+    weight: 10
+    inherits: []
+    permissions:
+      - "ranks.info"
+      - "ranks.list"
+      # Normale Spieler dürfen in Vanilla Minecraft standardmäßig bereits alles
+      # (Bauen, Abbauen, Craften, Kämpfen, /me, /msg, /tell, /trigger, ...).
+
+  admin:
+    display-name: "Admin"
+    prefix: "<red><bold>[Admin]</bold> <red>"
+    name-color: "red"
+    weight: 50
+    inherits:
+      - player
+    permissions:
+      # Moderation (Ban, Kick, Pardon)
+      - "minecraft.command.ban"
+      - "minecraft.command.ban-ip"
+      - "minecraft.command.banlist"
+      - "minecraft.command.pardon"
+      - "minecraft.command.pardon-ip"
+      - "minecraft.command.kick"
+      - "bukkit.command.ban"
+      - "bukkit.command.ban.player"
+      - "bukkit.command.ban.ip"
+      - "bukkit.command.ban.list"
+      - "bukkit.command.unban"
+      - "bukkit.command.unban.player"
+      - "bukkit.command.unban.ip"
+      - "bukkit.command.kick"
+      # Typische Admin-Befehle
+      - "minecraft.command.tp"
+
+  owner:
+    display-name: "Owner"
+    prefix: "<gold><bold>[Owner]</bold> <gold>"
+    name-color: "gold"
+    weight: 100
+    inherits:
+      - admin
+    permissions:
+      # Rang-Verwaltung
+      - "ranks.set"
+      - "ranks.reset"
+      - "ranks.reload"
+      - "ranks.bypass-protection"
+      # Typische Admin-Befehle
+      - "minecraft.command.teleport"
+      - "minecraft.command.gamemode"
+      - "minecraft.command.whitelist"
+      - "minecraft.command.say"
+      - "minecraft.command.time"
+      - "minecraft.command.weather"
+      - "bukkit.command.teleport"
+      - "bukkit.command.gamemode"
+      - "bukkit.command.whitelist"
+      # Vollzugriff auf Server-Befehle (auch wenn der Owner kein OP ist)
+      - "minecraft.command.op"
+      - "minecraft.command.deop"
+      - "minecraft.command.stop"
+      - "minecraft.command.reload"
+      - "minecraft.command.give"
+      - "minecraft.command.effect"
+      - "minecraft.command.kill"
+      - "minecraft.command.setworldspawn"
+      - "minecraft.command.difficulty"
+      - "minecraft.command.gamerule"
+      - "bukkit.command.op.give"
+      - "bukkit.command.op.take"
+      - "bukkit.command.stop"
+      - "bukkit.command.reload"
+      - "bukkit.command.plugins"
