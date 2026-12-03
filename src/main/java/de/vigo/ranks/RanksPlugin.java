@@ -3,11 +3,13 @@ package de.vigo.ranks;
 import de.vigo.ranks.command.RankCommand;
 import de.vigo.ranks.config.RanksConfig;
 import de.vigo.ranks.listener.PlayerRankListener;
+import de.vigo.ranks.model.Rank;
 import de.vigo.ranks.service.RankService;
 import de.vigo.ranks.storage.PlayerRankStore;
 import io.papermc.paper.command.brigadier.Commands;
 import io.papermc.paper.plugin.lifecycle.event.types.LifecycleEvents;
 import org.bukkit.Bukkit;
+import org.bukkit.entity.Player;
 import org.bukkit.permissions.Permission;
 import org.bukkit.permissions.PermissionDefault;
 import org.bukkit.plugin.PluginManager;
@@ -16,6 +18,8 @@ import org.bukkit.scheduler.BukkitTask;
 
 import java.io.File;
 import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
 
 /**
  * Hauptklasse des Ranks-Plugins für Paper 26.2.
@@ -77,6 +81,57 @@ public final class RanksPlugin extends JavaPlugin {
     public void reloadRanks() {
         reloadConfig();
         rankService.reload(getConfig());
+    }
+
+    // ------------------------------------------------------------------
+    // Oeffentliche API fuer andere Plugins (z. B. FriendsSMP).
+    // Nutzt bewusst nur JDK-Typen, damit andere Plugins sie trotz
+    // Paper-Classloader-Isolation per Reflection aufrufen koennen.
+    // Alle Methoden muessen auf dem Main-Thread aufgerufen werden.
+    // ------------------------------------------------------------------
+
+    /** ID des effektiven Rangs (inkl. OP-Sync). */
+    public String getEffectiveRankId(UUID uuid, boolean isOp) {
+        return rankService.getEffectiveRank(uuid, isOp).id();
+    }
+
+    /** Gewicht eines Rangs oder -1, wenn der Rang nicht existiert. */
+    public int getRankWeight(String rankId) {
+        return rankService.getConfig().findRank(rankId).map(Rank::weight).orElse(-1);
+    }
+
+    /** Anzeigename eines Rangs oder null, wenn der Rang nicht existiert. */
+    public String getRankDisplayName(String rankId) {
+        return rankService.getConfig().findRank(rankId).map(Rank::displayName).orElse(null);
+    }
+
+    /** MiniMessage-Prefix eines Rangs oder null, wenn der Rang nicht existiert. */
+    public String getRankPrefix(String rankId) {
+        return rankService.getConfig().findRank(rankId).map(Rank::rawPrefix).orElse(null);
+    }
+
+    /** true, wenn der Rang des Spielers durch seinen OP-Status erzwungen wird. */
+    public boolean isRankFromOp(boolean isOp) {
+        return rankService.isEffectiveRankFromOp(isOp);
+    }
+
+    /**
+     * Weist einem Spieler einen Rang zu, speichert ihn und aktualisiert einen
+     * Online-Spieler sofort (Permissions, Nametag, Tabliste).
+     *
+     * @return false, wenn der Rang nicht existiert
+     */
+    public boolean setPlayerRank(UUID uuid, String name, String rankId) {
+        Optional<Rank> rank = rankService.getConfig().findRank(rankId);
+        if (uuid == null || rank.isEmpty()) {
+            return false;
+        }
+        rankService.getStore().setRank(uuid, name, rank.get().id());
+        Player online = Bukkit.getPlayer(uuid);
+        if (online != null) {
+            rankService.applyToPlayer(online);
+        }
+        return true;
     }
 
     private void registerPermissions() {

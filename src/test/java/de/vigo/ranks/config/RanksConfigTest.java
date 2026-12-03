@@ -41,7 +41,7 @@ class RanksConfigTest {
 
         // Sortierung absteigend nach Gewicht: owner -> admin -> player
         List<String> order = config.ranksByWeightDesc().stream().map(Rank::id).toList();
-        assertEquals(List.of("owner", "admin", "player"), order);
+        assertEquals(List.of("owner", "admin", "vip", "player"), order);
 
         Rank player = config.findRank("player").orElseThrow();
         Rank admin = config.findRank("admin").orElseThrow();

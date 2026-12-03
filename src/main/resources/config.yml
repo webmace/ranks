@@ -65,6 +65,16 @@ ranks:
       # Normale Spieler dürfen in Vanilla Minecraft standardmäßig bereits alles
       # (Bauen, Abbauen, Craften, Kämpfen, /me, /msg, /tell, /trigger, ...).
 
+  # Kaufbarer Rang (Preis, Homes und Claims stehen in der config.yml von FriendsSMP)
+  vip:
+    display-name: "VIP"
+    prefix: "<green><bold>[VIP]</bold> <green>"
+    name-color: "green"
+    weight: 20
+    inherits:
+      - player
+    permissions: []
+
   admin:
     display-name: "Admin"
     prefix: "<red><bold>[Admin]</bold> <red>"
