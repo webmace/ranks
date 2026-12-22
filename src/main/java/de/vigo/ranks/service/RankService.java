@@ -44,6 +44,22 @@ public final class RankService {
     private volatile RanksConfig config;
     private final Map<UUID, PermissionAttachment> attachments = new ConcurrentHashMap<>();
     private final Map<UUID, Boolean> lastKnownOpState = new ConcurrentHashMap<>();
+    /** Zusatz-Abzeichen vor dem Rang-Prefix (z. B. Premium von FriendsSMP), nur im Speicher. */
+    private final Map<UUID, Component> tags = new ConcurrentHashMap<>();
+
+    /** Setzt oder entfernt (null/leer) ein Abzeichen vor dem Rang-Prefix. */
+    public void setTag(UUID uuid, String miniMessageTag) {
+        if (miniMessageTag == null || miniMessageTag.isBlank()) {
+            tags.remove(uuid);
+        } else {
+            tags.put(uuid, miniMessage.deserialize(miniMessageTag));
+        }
+    }
+
+    private Component tagged(UUID uuid, Component prefix) {
+        Component tag = tags.get(uuid);
+        return tag == null ? prefix : tag.append(prefix);
+    }
 
     public record ResolvedTarget(UUID uuid, String name, boolean op, Player onlinePlayer) {}
 
@@ -254,7 +270,7 @@ public final class RankService {
         Rank rank = getEffectiveRank(player);
         return parseMiniMessage(
                 current.formats().chat(),
-                Placeholder.component("prefix", rank.prefixComponent()),
+                Placeholder.component("prefix", tagged(player.getUniqueId(), rank.prefixComponent())),
                 Placeholder.component("player", Component.text(player.getName(), rank.nameColor())),
                 Placeholder.component("message", message)
         );
@@ -265,7 +281,7 @@ public final class RankService {
         Rank rank = getEffectiveRank(player);
         return parseMiniMessage(
                 current.formats().join(),
-                Placeholder.component("prefix", rank.prefixComponent()),
+                Placeholder.component("prefix", tagged(player.getUniqueId(), rank.prefixComponent())),
                 Placeholder.component("player", Component.text(player.getName(), rank.nameColor()))
         );
     }
@@ -275,7 +291,7 @@ public final class RankService {
         Rank rank = getEffectiveRank(player);
         return parseMiniMessage(
                 current.formats().quit(),
-                Placeholder.component("prefix", rank.prefixComponent()),
+                Placeholder.component("prefix", tagged(player.getUniqueId(), rank.prefixComponent())),
                 Placeholder.component("player", Component.text(player.getName(), rank.nameColor()))
         );
     }
@@ -283,7 +299,7 @@ public final class RankService {
     public Component formatTablist(Player player, Rank rank) {
         return parseMiniMessage(
                 config.formats().tablist(),
-                Placeholder.component("prefix", rank.prefixComponent()),
+                Placeholder.component("prefix", tagged(player.getUniqueId(), rank.prefixComponent())),
                 Placeholder.component("player", Component.text(player.getName(), rank.nameColor()))
         );
     }
@@ -333,7 +349,7 @@ public final class RankService {
             player.playerListName(null);
         }
 
-        player.displayName(rank.prefixComponent().append(Component.text(player.getName(), rank.nameColor())));
+        player.displayName(tagged(player.getUniqueId(), rank.prefixComponent()).append(Component.text(player.getName(), rank.nameColor())));
     }
 
     private void syncScoreboardTeams() {
