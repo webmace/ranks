@@ -125,6 +125,7 @@ public record RanksConfig(
                 String colorName = section.getString("name-color", "white");
                 NamedTextColor nameColor = parseNamedColor(colorName, id, logger);
                 int weight = section.getInt("weight", 10);
+                String rawSuffix = section.getString("suffix", "");
 
                 List<String> inherits = new ArrayList<>();
                 for (String parent : section.getStringList("inherits")) {
@@ -150,7 +151,8 @@ public record RanksConfig(
                         nameColor,
                         weight,
                         List.copyOf(inherits),
-                        List.copyOf(permissions)
+                        List.copyOf(permissions),
+                        rawSuffix.isEmpty() ? Component.empty() : miniMessage.deserialize(rawSuffix)
                 ));
             }
         }
@@ -166,7 +168,8 @@ public record RanksConfig(
                     NamedTextColor.WHITE,
                     10,
                     List.of(),
-                    List.of("ranks.info", "ranks.list")
+                    List.of("ranks.info", "ranks.list"),
+                    Component.empty()
             ));
         }
 
@@ -189,7 +192,8 @@ public record RanksConfig(
                     raw.weight(),
                     raw.inherits(),
                     raw.directPermissions(),
-                    Collections.unmodifiableMap(resolvedPerms)
+                    Collections.unmodifiableMap(resolvedPerms),
+                    raw.suffixComponent()
             ));
         }
 
@@ -319,6 +323,7 @@ public record RanksConfig(
             NamedTextColor nameColor,
             int weight,
             List<String> inherits,
-            List<String> directPermissions
+            List<String> directPermissions,
+            Component suffixComponent
     ) {}
 }

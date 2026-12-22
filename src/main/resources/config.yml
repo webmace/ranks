@@ -49,6 +49,7 @@ rank-protection:
 #   prefix       : MiniMessage-Prefix vor dem Spielernamen
 #   name-color   : NamedTextColor für den Nametag (white, gray, green, red, gold, aqua, ...)
 #   weight       : Priorität (höher = weiter oben in Tabliste & höher im Rang-Schutz)
+#   suffix       : optional, MiniMessage rechts hinter dem Namen (Chat, Tabliste, Nametag), z. B. " [TEAM]"
 #   inherits     : Liste von Rängen, deren Permissions geerbt werden
 #   permissions  : Liste von Permissions (mit führendem "-" kann eine Permission verboten werden)
 # ==============================================================================
@@ -111,14 +112,100 @@ ranks:
       - mvpplus
     permissions: []
 
+  # Weitere kaufbare Raenge (Preise/Faehigkeiten in der config.yml von FriendsSMP)
+  held:
+    display-name: "Held"
+    prefix: "<yellow><bold>[Held]</bold> <yellow>"
+    name-color: "yellow"
+    weight: 41
+    inherits:
+      - legende
+    permissions: []
+
+  titan:
+    display-name: "Titan"
+    prefix: "<dark_aqua><bold>[Titan]</bold> <dark_aqua>"
+    name-color: "dark_aqua"
+    weight: 42
+    inherits:
+      - held
+    permissions: []
+
+  mythos:
+    display-name: "Mythos"
+    prefix: "<dark_purple><bold>[Mythos]</bold> <dark_purple>"
+    name-color: "dark_purple"
+    weight: 43
+    inherits:
+      - titan
+    permissions: []
+
+  kaiser:
+    display-name: "Kaiser"
+    prefix: "<gradient:#FFD700:#FF4500><bold>[Kaiser]</bold></gradient> <gold>"
+    name-color: "gold"
+    weight: 44
+    inherits:
+      - mythos
+    permissions: []
+
+  # Team-Raenge (Helfer): eigener Team-Chat (/tc), [TEAM] rechts neben dem Namen,
+  # duerfen kicken/bannen, aber KEINE Admin-Befehle (kein Gamemode, kein Teleport, kein Give).
+  sup:
+    display-name: "Supporter"
+    prefix: "<#55FF99><bold>[Sup]</bold> <#55FF99>"
+    suffix: " <dark_gray>[<red><bold>TEAM</bold></red>]"
+    name-color: "green"
+    weight: 60
+    inherits:
+      - player
+    permissions:
+      - "friendssmp.team"
+      - "minecraft.command.kick"
+      - "minecraft.command.ban"
+      - "minecraft.command.banlist"
+      - "bukkit.command.kick"
+      - "bukkit.command.ban"
+      - "bukkit.command.ban.player"
+      - "bukkit.command.ban.list"
+
+  mod:
+    display-name: "Moderator"
+    prefix: "<#FFAA00><bold>[Mod]</bold> <#FFAA00>"
+    suffix: " <dark_gray>[<red><bold>TEAM</bold></red>]"
+    name-color: "gold"
+    weight: 65
+    inherits:
+      - sup
+    permissions:
+      - "minecraft.command.pardon"
+      - "bukkit.command.unban"
+      - "bukkit.command.unban.player"
+
+  modplus:
+    display-name: "Moderator+"
+    prefix: "<#FF5500><bold>[Mod+]</bold> <#FF5500>"
+    suffix: " <dark_gray>[<red><bold>TEAM</bold></red>]"
+    name-color: "red"
+    weight: 70
+    inherits:
+      - mod
+    permissions:
+      - "minecraft.command.ban-ip"
+      - "minecraft.command.pardon-ip"
+      - "bukkit.command.ban.ip"
+      - "bukkit.command.unban.ip"
+
   admin:
     display-name: "Admin"
     prefix: "<red><bold>[Admin]</bold> <red>"
     name-color: "red"
-    weight: 50
+    weight: 90
     inherits:
       - player
     permissions:
+      # Team-Chat
+      - "friendssmp.team"
       # Moderation (Ban, Kick, Pardon)
       - "minecraft.command.ban"
       - "minecraft.command.ban-ip"

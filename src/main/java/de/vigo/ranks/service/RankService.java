@@ -56,6 +56,11 @@ public final class RankService {
         }
     }
 
+    /** Name in Rangfarbe plus Suffix des Rangs (z. B. " [TEAM]"). */
+    private Component named(Player player, Rank rank) {
+        return Component.text(player.getName(), rank.nameColor()).append(rank.suffixComponent());
+    }
+
     private Component tagged(UUID uuid, Component prefix) {
         Component tag = tags.get(uuid);
         return tag == null ? prefix : tag.append(prefix);
@@ -271,7 +276,7 @@ public final class RankService {
         return parseMiniMessage(
                 current.formats().chat(),
                 Placeholder.component("prefix", tagged(player.getUniqueId(), rank.prefixComponent())),
-                Placeholder.component("player", Component.text(player.getName(), rank.nameColor())),
+                Placeholder.component("player", named(player, rank)),
                 Placeholder.component("message", message)
         );
     }
@@ -282,7 +287,7 @@ public final class RankService {
         return parseMiniMessage(
                 current.formats().join(),
                 Placeholder.component("prefix", tagged(player.getUniqueId(), rank.prefixComponent())),
-                Placeholder.component("player", Component.text(player.getName(), rank.nameColor()))
+                Placeholder.component("player", named(player, rank))
         );
     }
 
@@ -292,7 +297,7 @@ public final class RankService {
         return parseMiniMessage(
                 current.formats().quit(),
                 Placeholder.component("prefix", tagged(player.getUniqueId(), rank.prefixComponent())),
-                Placeholder.component("player", Component.text(player.getName(), rank.nameColor()))
+                Placeholder.component("player", named(player, rank))
         );
     }
 
@@ -300,7 +305,7 @@ public final class RankService {
         return parseMiniMessage(
                 config.formats().tablist(),
                 Placeholder.component("prefix", tagged(player.getUniqueId(), rank.prefixComponent())),
-                Placeholder.component("player", Component.text(player.getName(), rank.nameColor()))
+                Placeholder.component("player", named(player, rank))
         );
     }
 
@@ -349,7 +354,7 @@ public final class RankService {
             player.playerListName(null);
         }
 
-        player.displayName(tagged(player.getUniqueId(), rank.prefixComponent()).append(Component.text(player.getName(), rank.nameColor())));
+        player.displayName(tagged(player.getUniqueId(), rank.prefixComponent()).append(named(player, rank)));
     }
 
     private void syncScoreboardTeams() {
@@ -381,9 +386,11 @@ public final class RankService {
 
         if (showNametag) {
             team.prefix(rank.prefixComponent());
+            team.suffix(rank.suffixComponent());
             team.color(rank.nameColor());
         } else {
             team.prefix(Component.empty());
+            team.suffix(Component.empty());
             team.color(null);
         }
         return team;
