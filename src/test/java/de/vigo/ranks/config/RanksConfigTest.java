@@ -39,27 +39,35 @@ class RanksConfigTest {
         assertTrue(config.display().joinQuit());
         assertTrue(config.protection().enabled());
 
-        // Sortierung absteigend nach Gewicht: owner -> admin -> player
+        // Sortierung absteigend nach Gewicht: owner -> admin -> legende -> mvpplus -> mvp -> vipplus -> vip -> player
         List<String> order = config.ranksByWeightDesc().stream().map(Rank::id).toList();
-        assertEquals(List.of("owner", "admin", "vip", "player"), order);
+        assertEquals(List.of("owner", "admin", "legende", "mvpplus", "mvp", "vipplus", "vip", "player"), order);
 
         Rank player = config.findRank("player").orElseThrow();
+        Rank mvp = config.findRank("mvp").orElseThrow();
+        Rank legende = config.findRank("legende").orElseThrow();
         Rank admin = config.findRank("admin").orElseThrow();
         Rank owner = config.findRank("owner").orElseThrow();
 
         // Tablisten-Teamnamen müssen alphabetisch exakt die Gewicht-Reihenfolge abbilden
         assertTrue(owner.teamName().compareTo(admin.teamName()) < 0);
-        assertTrue(admin.teamName().compareTo(player.teamName()) < 0);
+        assertTrue(admin.teamName().compareTo(legende.teamName()) < 0);
+        assertTrue(legende.teamName().compareTo(mvp.teamName()) < 0);
+        assertTrue(mvp.teamName().compareTo(player.teamName()) < 0);
 
         // Permissions-Vererbung prüfen
         assertFalse(player.resolvedPermissions().getOrDefault("minecraft.command.ban", false));
+        assertTrue(mvp.resolvedPermissions().getOrDefault("ranks.info", false));
+        assertFalse(mvp.resolvedPermissions().getOrDefault("minecraft.command.ban", false));
         assertTrue(admin.resolvedPermissions().getOrDefault("minecraft.command.ban", false));
         assertTrue(admin.resolvedPermissions().getOrDefault("ranks.info", false));
         assertFalse(admin.resolvedPermissions().getOrDefault("ranks.set", false));
+        assertFalse(admin.resolvedPermissions().getOrDefault("friendssmp.admin", false));
 
         assertTrue(owner.resolvedPermissions().getOrDefault("minecraft.command.ban", false));
         assertTrue(owner.resolvedPermissions().getOrDefault("ranks.set", false));
         assertTrue(owner.resolvedPermissions().getOrDefault("ranks.bypass-protection", false));
+        assertTrue(owner.resolvedPermissions().getOrDefault("friendssmp.admin", false));
         assertEquals(NamedTextColor.GOLD, owner.nameColor());
     }
 
