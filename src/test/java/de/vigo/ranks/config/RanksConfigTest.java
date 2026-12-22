@@ -39,9 +39,10 @@ class RanksConfigTest {
         assertTrue(config.display().joinQuit());
         assertTrue(config.protection().enabled());
 
-        // Sortierung absteigend nach Gewicht: owner -> admin -> legende -> mvpplus -> mvp -> vipplus -> vip -> player
+        // Sortierung absteigend nach Gewicht: owner -> admin -> modplus -> mod -> sup -> kaiser -> mythos -> titan -> held -> legende -> mvpplus -> mvp -> vipplus -> vip -> player
         List<String> order = config.ranksByWeightDesc().stream().map(Rank::id).toList();
-        assertEquals(List.of("owner", "admin", "legende", "mvpplus", "mvp", "vipplus", "vip", "player"), order);
+        assertEquals(List.of("owner", "admin", "modplus", "mod", "sup", "kaiser", "mythos", "titan", "held",
+                "legende", "mvpplus", "mvp", "vipplus", "vip", "player"), order);
 
         Rank player = config.findRank("player").orElseThrow();
         Rank mvp = config.findRank("mvp").orElseThrow();

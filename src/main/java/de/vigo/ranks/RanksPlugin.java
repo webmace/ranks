@@ -121,6 +121,22 @@ public final class RanksPlugin extends JavaPlugin {
      *
      * @return false, wenn der Rang nicht existiert
      */
+    /**
+     * Setzt ein Zusatz-Abzeichen (MiniMessage), das vor dem Rang-Prefix in Chat,
+     * Tabliste und Join/Quit erscheint. null oder leer entfernt es. Wird nicht
+     * gespeichert - das aufrufende Plugin setzt es beim Join neu.
+     */
+    public void setPlayerTag(UUID uuid, String miniMessageTag) {
+        if (uuid == null) {
+            return;
+        }
+        rankService.setTag(uuid, miniMessageTag);
+        Player online = Bukkit.getPlayer(uuid);
+        if (online != null) {
+            rankService.applyToPlayer(online);
+        }
+    }
+
     public boolean setPlayerRank(UUID uuid, String name, String rankId) {
         Optional<Rank> rank = rankService.getConfig().findRank(rankId);
         if (uuid == null || rank.isEmpty()) {

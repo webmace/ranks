@@ -9,6 +9,7 @@ import java.util.Map;
 
 /**
  * Unveränderliche Definition eines Rangs inklusive aufgelöster Berechtigungen.
+ * {@code suffixComponent} steht rechts hinter dem Namen (z. B. " [TEAM]"), leer = keiner.
  */
 public record Rank(
         String id,
@@ -19,7 +20,8 @@ public record Rank(
         int weight,
         List<String> inherits,
         List<String> directPermissions,
-        Map<String, Boolean> resolvedPermissions
+        Map<String, Boolean> resolvedPermissions,
+        Component suffixComponent
 ) {
     public static final String TEAM_PREFIX = "r_";
     private static final int MAX_WEIGHT = 99_999;
