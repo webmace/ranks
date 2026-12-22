@@ -65,7 +65,7 @@ ranks:
       # Normale Spieler dürfen in Vanilla Minecraft standardmäßig bereits alles
       # (Bauen, Abbauen, Craften, Kämpfen, /me, /msg, /tell, /trigger, ...).
 
-  # Kaufbarer Rang (Preis, Homes und Claims stehen in der config.yml von FriendsSMP)
+  # Kaufbare Ränge (Preise, Homes und Claims stehen in der config.yml von FriendsSMP)
   vip:
     display-name: "VIP"
     prefix: "<green><bold>[VIP]</bold> <green>"
@@ -73,6 +73,42 @@ ranks:
     weight: 20
     inherits:
       - player
+    permissions: []
+
+  vipplus:
+    display-name: "VIP+"
+    prefix: "<dark_green><bold>[VIP+]</bold> <dark_green>"
+    name-color: "dark_green"
+    weight: 25
+    inherits:
+      - vip
+    permissions: []
+
+  mvp:
+    display-name: "MVP"
+    prefix: "<aqua><bold>[MVP]</bold> <aqua>"
+    name-color: "aqua"
+    weight: 30
+    inherits:
+      - vipplus
+    permissions: []
+
+  mvpplus:
+    display-name: "MVP+"
+    prefix: "<blue><bold>[MVP+]</bold> <blue>"
+    name-color: "blue"
+    weight: 35
+    inherits:
+      - mvp
+    permissions: []
+
+  legende:
+    display-name: "Legende"
+    prefix: "<light_purple><bold>[Legende]</bold> <light_purple>"
+    name-color: "light_purple"
+    weight: 40
+    inherits:
+      - mvpplus
     permissions: []
 
   admin:
@@ -114,6 +150,8 @@ ranks:
       - "ranks.reset"
       - "ranks.reload"
       - "ranks.bypass-protection"
+      # FriendsSMP Admin-/Owner-Rechte (inkl. Admin-Abuse-Menü)
+      - "friendssmp.admin"
       # Typische Admin-Befehle
       - "minecraft.command.teleport"
       - "minecraft.command.gamemode"
